@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CourseEnroll+</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            background: #f1f3ff;
+            color: #222;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        body.dark {
+            background: #15152b;
+            color: white;
+        }
+
+        header {
+            background: linear-gradient(120deg, #5145cd, #9274ff);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        header button {
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #6655e8;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #0001;
+        }
+
+        .dark .box {
+            background: #292943;
+            color: white;
+        }
+
+        .box h2 {
+            color: #6655e8;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 20px 0 15px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        .dark input, .dark select {
+            background: #393956;
+            color: white;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+        }
+
+        .course {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+        }
+
+        .dark .course {
+            background: #292943;
+        }
+
+        .course:hover {
+            border-color: #6655e8;
+            transform: translateY(-3px);
+        }
+
+        .course h3 {
+            margin-bottom: 10px;
+        }
+
+        .course input {
+            width: auto;
+        }
+
+        .fav {
+            float: right;
+            background: #ffb52e;
+            color: black;
+        }
+
+        .progress {
+            background: #ddd;
+            height: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #progressBar {
+            background: #6655e8;
+            height: 100%;
+            width: 0%;
+            transition: 0.4s;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 10px;
+        }
+
+        .dark table {
+            background: #292943;
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background: #6655e8;
+            color: white;
+        }
+
+        .warning {
+            color: red;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        #result {
+            background: #d9ffe2;
+            color: #155724;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: show 0.6s;
+        }
+
+        @keyframes show {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .submit {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 17px;
+        }
+
+        @media(max-width: 600px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🎓 CourseEnroll+</h1>
+        <p>Smart Online Course Registration System</p>
+        <button onclick="darkMode()">🌙 Dark / Light Mode</button>
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <div class="dashboard">
+
+        <div class="box">
+            <h2 id="total">0</h2>
+            <p>Selected Courses</p>
+        </div>
+
+        <div class="box">
+            <h2 id="credits">0</h2>
+            <p>Total Credit Hours</p>
+        </div>
+
+        <div class="box">
+            <h2>18</h2>
+            <p>Maximum Credit Hours</p>
+        </div>
+
+    </div>
+
+
+    <!-- STUDENT DETAILS -->
+
+    <h2>👨‍🎓 Student Details</h2>
+
+    <form id="registerForm">
+
+        <input type="text" id="name"
+               placeholder="Enter Student Name" required>
+
+        <input type="email" id="email"
+               placeholder="Enter Email Address" required>
+
+
+        <!-- COURSE SEARCH -->
+
+        <h2>📚 Select Your Courses</h2>
+
+        <input type="text" id="search"
+               placeholder="🔍 Search courses..."
+               oninput="displayCourses()">
+
+        <select id="interest" onchange="recommend()">
+            <option value="">Select Your Interest</option>
+            <option value="Programming">Programming</option>
+            <option value="Design">Design</option>
+            <option value="Database">Database</option>
+            <option value="Networking">Networking</option>
+        </select>
+
+        <p id="recommendation"></p>
+
+        <div class="course-grid" id="courseList"></div>
+
+
+        <!-- CREDIT PROGRESS -->
+
+        <h2>📊 Credit Progress</h2>
+
+        <p id="progressText">0 / 18 Credits</p>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+
+        <!-- CONFLICT WARNING -->
+
+        <h2>⚠️ Schedule Checker</h2>
+
+        <p id="conflict" class="warning">
+            No schedule conflicts.
+        </p>
+
+
+        <!-- TIMETABLE -->
+
+        <h2>📅 My Smart Timetable</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Day</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="timetable"></tbody>
+        </table>
+
+
+        <!-- FAVOURITES -->
+
+        <h2>⭐ Favourite Courses</h2>
+
+        <div id="favourites">
+            No favourite courses yet.
+        </div>
+
+
+        <!-- SUBMIT -->
+
+        <button type="submit" class="submit">
+            🚀 Register Now
+        </button>
+
+    </form>
+
+
+    <!-- REGISTRATION SUMMARY -->
+
+    <div id="result">
+        <h2>🎉 Registration Successful!</h2>
+
+        <p id="summary"></p>
+
+        <button onclick="window.print()">
+            🖨️ Print Registration Summary
+        </button>
+    </div>
+
+</div>
+
+
+<script>
+
+    // COURSE DETAILS
+
+    let courses = [
+
+        {
+            name: "C++ Programming",
+            credits: 4,
+            day: "Monday",
+            time: "09:00-10:00",
+            category: "Programming"
+        },
+
+        {
+            name: "Python Programming",
+            credits: 3,
+            day: "Tuesday",
+            time: "10:00-11:00",
+            category: "Programming"
+        },
+
+        {
+            name: "Web Development",
+            credits: 3,
+            day: "Wednesday",
+            time: "09:00-10:00",
+            category: "Design"
+        },
+
+        {
+            name: "Database Management",
+            credits: 4,
+            day: "Thursday",
+            time: "11:00-12:00",
+            category: "Database"
+        },
+
+        {
+            name: "Computer Networks",
+            credits: 3,
+            day: "Friday",
+            time: "09:00-10:00",
+            category: "Networking"
+        },
+
+        {
+            name: "UI/UX Design",
+            credits: 2,
+            day: "Monday",
+            time: "11:00-12:00",
+            category: "Design"
+        },
+
+        {
+            name: "Java Programming",
+            credits: 4,
+            day: "Tuesday",
+            time: "09:00-10:00",
+            category: "Programming"
+        },
+
+        {
+            name: "Data Structures",
+            credits: 4,
+            day: "Wednesday",
+            time: "10:00-11:00",
+            category: "Programming"
+        }
+
+    ];
+
+
+    let selected = [];
+    let favorites = [];
+
+
+    // DISPLAY COURSES
+
+    function displayCourses() {
+
+        let search = document.getElementById("search")
+                            .value.toLowerCase();
+
+        let list = document.getElementById("courseList");
+
+        list.innerHTML = "";
+
+        courses.forEach((c, i) => {
+
+            if (!c.name.toLowerCase().includes(search))
+                return;
+
+            let checked = selected.includes(i) ? "checked" : "";
+
+            let favText = favorites.includes(i) ? "★" : "☆";
+
+            list.innerHTML += `
+
+                <div class="course">
+
+                    <button type="button"
+                        class="fav"
+                        onclick="favourite(${i})">
+                        ${favText}
+                    </button>
+
+                    <h3>${c.name}</h3>
+
+                    <p>Credits: ${c.credits}</p>
+
+                    <p>Day: ${c.day}</p>
+
+                    <p>Time: ${c.time}</p>
+
+                    <label>
+                        <input type="checkbox"
+                        ${checked}
+                        onchange="selectCourse(${i},this.checked)">
+                        Select Course
+                    </label>
+
+                </div>
+
+            `;
+
+        });
+
+    }
+
+
+    // SELECT COURSE
+
+    function selectCourse(i, status) {
+
+        if (status) {
+
+            if (!selected.includes(i))
+                selected.push(i);
+
+        } else {
+
+            selected = selected.filter(x => x !== i);
+
+        }
+
+        updateDashboard();
+
+    }
+
+
+    // DASHBOARD AND CREDIT CALCULATION
+
+    function updateDashboard() {
+
+        let totalCredits = 0;
+
+        selected.forEach(i => {
+            totalCredits += courses[i].credits;
+        });
+
+        document.getElementById("total").innerText =
+            selected.length;
+
+        document.getElementById("credits").innerText =
+            totalCredits;
+
+        document.getElementById("progressText").innerText =
+            totalCredits + " / 18 Credits";
+
+        let percentage = Math.min(totalCredits / 18 * 100, 100);
+
+        document.getElementById("progressBar").style.width =
+            percentage + "%";
+
+
+        checkConflict();
+
+        generateTimetable();
+
+        displayFavorites();
+
+        displayCourses();
+
+    }
+
+
+    // SCHEDULE CONFLICT DETECTION
+
+    function checkConflict() {
+
+        let conflictFound = false;
+
+        for (let i = 0; i < selected.length; i++) {
+
+            for (let j = i + 1; j < selected.length; j++) {
+
+                let a = courses[selected[i]];
+                let b = courses[selected[j]];
+
+                if (a.day === b.day &&
+                    a.time === b.time) {
+
+                    conflictFound = true;
+
+                }
+
+            }
+
+        }
+
+        document.getElementById("conflict").innerText =
+            conflictFound
+            ? "⚠️ Schedule Conflict Detected!"
+            : "✅ No schedule conflicts.";
+
+    }
+
+
+    // SMART TIMETABLE
+
+    function generateTimetable() {
+
+        let table = document.getElementById("timetable");
+
+        table.innerHTML = "";
+
+        selected.forEach(i => {
+
+            let c = courses[i];
+
+            table.innerHTML += `
+
+                <tr>
+                    <td>${c.name}</td>
+                    <td>${c.day}</td>
+                    <td>${c.time}</td>
+                </tr>
+
+            `;
+
+        });
+
+    }
+
+
+    // FAVOURITE COURSES
+
+    function favourite(i) {
+
+        if (favorites.includes(i)) {
+
+            favorites = favorites.filter(x => x !== i);
+
+        } else {
+
+            favorites.push(i);
+
+        }
+
+        displayCourses();
+
+        displayFavorites();
+
+    }
+
+
+    function displayFavorites() {
+
+        let box = document.getElementById("favourites");
+
+        if (favorites.length === 0) {
+
+            box.innerHTML = "No favourite courses yet.";
+
+            return;
+
+        }
+
+        box.innerHTML = favorites.map(i =>
+            "⭐ " + courses[i].name
+        ).join("<br>");
+
+    }
+
+
+    // COURSE RECOMMENDATION
+
+    function recommend() {
+
+        let interest = document.getElementById("interest").value;
+
+        let result = courses.filter(c =>
+            c.category === interest
+        );
+
+        document.getElementById("recommendation").innerHTML =
+            interest
+            ? "🎯 Recommended: " +
+              result.map(c => c.name).join(", ")
+            : "";
+
+    }
+
+
+    // DARK AND LIGHT MODE
+
+    function darkMode() {
+
+        document.body.classList.toggle("dark");
+
+    }
+
+
+    // FORM VALIDATION AND CONFIRMATION
+
+    document.getElementById("registerForm")
+        .addEventListener("submit", function(e) {
+
+        e.preventDefault();
+
+        let name = document.getElementById("name").value;
+
+        let email = document.getElementById("email").value;
+
+        if (selected.length === 0) {
+
+            alert("Please select at least one course!");
+
+            return;
+
+        }
+
+        let totalCredits = 0;
+
+        selected.forEach(i => {
+
+            totalCredits += courses[i].credits;
+
+        });
+
+
+        if (totalCredits > 18) {
+
+            alert("Maximum credit limit is 18!");
+
+            return;
+
+        }
+
+
+        let conflict = document.getElementById("conflict")
+                            .innerText.includes("Detected");
+
+        if (conflict) {
+
+            alert("Please resolve schedule conflicts!");
+
+            return;
+
+        }
+
+
+        document.getElementById("summary").innerHTML = `
+
+            <br>
+
+            <b>Student Name:</b> ${name}<br>
+
+            <b>Email:</b> ${email}<br>
+
+            <b>Selected Courses:</b><br>
+
+            ${selected.map(i => courses[i].name).join("<br>")}
+
+            <br><br>
+
+            <b>Total Courses:</b> ${selected.length}<br>
+
+            <b>Total Credit Hours:</b> ${totalCredits}
+
+            <br><br>
+
+            Status: Successfully Registered!
+
+        `;
+
+
+        document.getElementById("result").style.display = "block";
+
+        document.getElementById("result").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    });
+
+
+    // INITIAL DISPLAY
+
+    displayCourses();
+
+</script>
+
+</body>
+</html>
